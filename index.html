@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="ocean">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Study Flow" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Study Flow</title>
+  <style>
+    :root, [data-theme="ocean"] {
+      --bg: #090d16;
+      --bg-grad: radial-gradient(circle at 15% 0%, rgba(59,130,246,.26), transparent 45%),
+                 radial-gradient(circle at 90% 15%, rgba(56,189,248,.16), transparent 40%), #090d16;
+      --card: rgba(20, 29, 48, .82);
+      --card-2: rgba(30, 42, 68, .88);
+      --border: rgba(255,255,255,.11);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #38bdf8;
+      --glow: rgba(59,130,246,.35);
+    }
+    [data-theme="emerald"] {
+      --bg: #071310;
+      --bg-grad: radial-gradient(circle at 15% 0%, rgba(16,185,129,.26), transparent 45%),
+                 radial-gradient(circle at 90% 20%, rgba(45,212,191,.16), transparent 40%), #071310;
+      --card: rgba(15, 36, 30, .84);
+      --card-2: rgba(23, 53, 44, .9);
+      --border: rgba(167,243,208,.14);
+      --text: #ecfdf5;
+      --muted: #86efac;
+      --accent: #10b981;
+      --accent-2: #34d399;
+      --glow: rgba(16,185,129,.35);
+    }
+    [data-theme="sunset"] {
+      --bg: #140b10;
+      --bg-grad: radial-gradient(circle at 15% 0%, rgba(249,115,22,.28), transparent 45%),
+                 radial-gradient(circle at 90% 15%, rgba(236,72,153,.18), transparent 40%), #140b10;
+      --card: rgba(38, 20, 31, .84);
+      --card-2: rgba(56, 30, 45, .9);
+      --border: rgba(254,215,170,.14);
+      --text: #fff7ed;
+      --muted: #fdba74;
+      --accent: #f97316;
+      --accent-2: #fb7185;
+      --glow: rgba(249,115,22,.35);
+    }
+    [data-theme="lavender"] {
+      --bg: #0f0b1d;
+      --bg-grad: radial-gradient(circle at 15% 0%, rgba(168,85,247,.28), transparent 45%),
+                 radial-gradient(circle at 90% 15%, rgba(99,102,241,.2), transparent 40%), #0f0b1d;
+      --card: rgba(29, 22, 54, .84);
+      --card-2: rgba(43, 33, 78, .9);
+      --border: rgba(233,213,255,.15);
+      --text: #faf5ff;
+      --muted: #c4b5fd;
+      --accent: #a855f7;
+      --accent-2: #818cf8;
+      --glow: rgba(168,85,247,.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 92px);
+      max-width: 560px;
+      margin-inline: auto;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand h1 { margin: 0; font-size: 1.45rem; letter-spacing: -.02em; }
+    .brand .sub { font-size: .82rem; color: var(--muted); }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+
+    .icon-btn, .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      transition: transform .15s ease, border-color .2s ease;
+    }
+    .icon-btn:active, .pill-btn:active, button:active { transform: scale(.97); }
+
+    /* Pagine con transizione */
+    .page { display: none; animation: pageIn .28s cubic-bezier(.22,1,.36,1); }
+    .page.active { display: block; }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(12px) scale(.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .card h2 { margin: 0; font-size: 1.02rem; }
+
+    .mood-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .mood-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 10px 6px; border-radius: 16px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      cursor: pointer; font-size: .78rem; font-weight: 600;
+      transition: all .2s ease;
+    }
+    .mood-btn span.emo { font-size: 1.45rem; transition: transform .2s ease; }
+    .mood-btn.active {
+      border-color: var(--accent-2);
+      background: linear-gradient(145deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 8px 20px var(--glow);
+    }
+    .mood-btn.active span.emo { transform: scale(1.15); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 10px; text-align: center;
+    }
+    .stat .num { font-size: 1.35rem; font-weight: 800; }
+    .stat .lbl { font-size: .74rem; color: var(--muted); }
+
+    .ring-wrap { display: flex; justify-content: center; align-items: center; position: relative; margin: 8px 0 14px; }
+    .timer-center { position: absolute; text-align: center; }
+    .timer-num { font-size: 2.5rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+    .timer-lbl { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1 1 auto; min-width: 0; }
+    button.primary {
+      border: 0; border-radius: 14px; padding: 12px 14px; font-weight: 700; font-size: .95rem;
+      color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 8px 20px var(--glow); cursor: pointer;
+    }
+    button.secondary {
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-weight: 600;
+      background: var(--card-2); color: var(--text); cursor: pointer;
+    }
+    button.danger {
+      border: 0; border-radius: 10px; padding: 7px 10px;
+      background: rgba(239,68,68,.18); color: #fca5a5; font-weight: 700; cursor: pointer;
+    }
+
+    input, select, textarea {
+      width: 100%; min-width: 0; max-width: 100%; min-height: 44px;
+      border-radius: 14px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text);
+      padding: 10px 12px; font-size: .95rem; font-family: inherit;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .form-grid { display: grid; grid-template-columns: 1fr 140px; gap: 8px; margin-bottom: 8px; }
+    @media (max-width: 440px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .item {
+      display: flex; align-items: center; gap: 10px; padding: 12px;
+      border-radius: 16px; background: var(--card-2); border: 1px solid var(--border);
+      cursor: pointer; transition: transform .15s ease;
+    }
+    .item:active { transform: scale(.99); }
+    .item.done .title { text-decoration: line-through; opacity: .6; }
+    .title { font-weight: 700; }
+    .meta { font-size: .78rem; color: var(--muted); }
+    .pill {
+      font-size: .76rem; padding: 4px 9px; border-radius: 999px; font-weight: 700;
+      background: rgba(255,255,255,.12); white-space: nowrap;
+    }
+
+    /* Bottom Nav */
+    .dock {
+      position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 10px);
+      transform: translateX(-50%);
+      width: min(528px, calc(100% - 24px));
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      padding: 6px; border-radius: 24px;
+      background: var(--card); border: 1px solid var(--border);
+      backdrop-filter: blur(20px); box-shadow: 0 16px 40px rgba(0,0,0,.45);
+      z-index: 20;
+    }
+    .dock button {
+      border: 0; background: transparent; color: var(--muted);
+      border-radius: 18px; padding: 8px 4px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: .72rem; font-weight: 700; transition: all .2s ease;
+    }
+    .dock button .ico { font-size: 1.2rem; }
+    .dock button.active {
+      background: rgba(255,255,255,.12); color: var(--text);
+      transform: translateY(-2px);
+    }
+
+    /* Sheet / Pagina modale che si apre */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.55);
+      backdrop-filter: blur(6px); z-index: 40;
+      opacity: 0; pointer-events: none; transition: opacity .22s ease;
+    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet {
+      position: fixed; left: 50%; bottom: 0;
+      transform: translate(-50%, 100%);
+      width: min(560px, 100%); max-height: 85vh; overflow-y: auto;
+      background: var(--bg); border-top: 1px solid var(--border);
+      border-radius: 26px 26px 0 0; padding: 14px 18px calc(env(safe-area-inset-bottom) + 24px);
+      z-index: 50; transition: transform .32s cubic-bezier(.22,1,.36,1);
+    }
+    .sheet.open { transform: translate(-50%, 0); }
+    .handle { width: 42px; height: 5px; border-radius: 999px; background: var(--border); margin: 0 auto 12px; }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .theme-card {
+      border: 1px solid var(--border); border-radius: 18px; padding: 14px;
+      background: var(--card); color: var(--text); text-align: left; cursor: pointer;
+    }
+    .theme-card.active { border-color: var(--accent-2); box-shadow: 0 0 0 2px var(--glow); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1 id="pageTitle">Study Flow ✨</h1>
+      <div class="sub" id="pageSub">Pronto a spaccare oggi?</div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="openThemesBtn" type="button">🎨 Temi</button>
+    </div>
+  </header>
+
+  <!-- PAGINA 1: HOME -->
+  <section class="page active" id="page-home">
+    <div class="card">
+      <div class="card-head">
+        <h2>Come ti senti oggi?</h2>
+        <span class="pill" id="moodLabel">🎯 Focus</span>
+      </div>
+      <div class="mood-row" id="moodRow">
+        <button class="mood-btn" data-mood="😄|Carico" type="button"><span class="emo">😄</span>Carico</button>
+        <button class="mood-btn active" data-mood="🎯|Focus" type="button"><span class="emo">🎯</span>Focus</button>
+        <button class="mood-btn" data-mood="😌|Calmo" type="button"><span class="emo">😌</span>Calmo</button>
+        <button class="mood-btn" data-mood="🤯|Fuso" type="button"><span class="emo">🤯</span>Fuso</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat"><div class="num" id="statDone">0</div><div class="lbl">Fatti ✅</div></div>
+        <div class="stat"><div class="num" id="statOpen">0</div><div class="lbl">Da fare 📌</div></div>
+        <div class="stat"><div class="num" id="statGrades">0</div><div class="lbl">Voti 📝</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Azioni rapide 🚀</h2>
+      </div>
+      <div class="row">
+        <button class="primary" id="jumpTimerBtn" type="button">⏱️ Apri Timer</button>
+        <button class="secondary" id="jumpTasksBtn" type="button">📚 Nuovi Compiti</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGINA 2: TIMER -->
+  <section class="page" id="page-timer">
+    <div class="card">
+      <div class="card-head">
+        <h2>Sessione Focus ⏱️</h2>
+        <span class="pill" id="timerStatus">Pronto</span>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="secondary preset" data-min="25" type="button">🔥 25m</button>
+        <button class="secondary preset" data-min="5" type="button">☕ 5m</button>
+        <button class="secondary preset" data-min="45" type="button">🧠 45m</button>
+      </div>
+      <div class="ring-wrap">
+        <svg width="210" height="210" viewBox="0 0 210 210">
+          <circle cx="105" cy="105" r="88" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14" />
+          <circle id="ringBar" cx="105" cy="105" r="88" fill="none" stroke="url(#gradRing)"
+                  stroke-width="14" stroke-linecap="round"
+                  transform="rotate(-90 105 105)" stroke-dasharray="553" stroke-dashoffset="0" />
+          <defs>
+            <linearGradient id="gradRing" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--accent)" />
+              <stop offset="100%" stop-color="var(--accent-2)" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="timer-center">
+          <div class="timer-num" id="timerText">25:00</div>
+          <div class="timer-lbl">Pomodoro</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="primary" id="startBtn" type="button">▶ Avvia</button>
+        <button class="secondary" id="pauseBtn" type="button">⏸ Pausa</button>
+        <button class="secondary" id="resetBtn" type="button">↺ Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGINA 3: COMPITI -->
+  <section class="page" id="page-tasks">
+    <div class="card">
+      <h2>Nuovo compito ✏️</h2>
+      <form id="taskForm">
+        <div class="form-grid">
+          <input id="taskTitle" type="text" placeholder="Es. Verifica matematica" required />
+          <input id="taskDate" type="date" aria-label="Data scadenza" />
+        </div>
+        <div class="form-grid">
+          <select id="taskSubject">
+            <option value="📐 Matematica">📐 Matematica</option>
+            <option value="📖 Italiano">📖 Italiano</option>
+            <option value="🇬🇧 Inglese">🇬🇧 Inglese</option>
+            <option value="💻 Informatica">💻 Informatica</option>
+            <option value="✨ Generale">✨ Generale</option>
+          </select>
+          <select id="taskFace">
+            <option value="😎">😎 Facile</option>
+            <option value="🤔" selected>🤔 Medio</option>
+            <option value="🥵">🥵 Pesante</option>
+          </select>
+        </div>
+        <button class="primary" style="width:100%" type="submit">+ Aggiungi compito</button>
+      </form>
+      <div class="row" style="margin-top:10px;">
+        <button class="secondary filter-btn" data-filter="all" type="button">Tutti</button>
+        <button class="secondary filter-btn" data-filter="open" type="button">Da fare</button>
+        <button class="secondary filter-btn" data-filter="done" type="button">Fatti</button>
+      </div>
+      <div class="list" id="taskList"></div>
+    </div>
+  </section>
+
+  <!-- PAGINA 4: DOCENTE -->
+  <section class="page" id="page-teacher">
+    <div class="card">
+      <h2>Registro &amp; Note Docente 🎓</h2>
+      <form id="gradeForm">
+        <div class="form-grid">
+          <input id="studentName" type="text" placeholder="Studente / classe (es. 3A)" required />
+          <input id="gradeValue" type="text" placeholder="Voto (es. 8.5)" required />
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="gradeNote" type="text" placeholder="Nota o argomento" />
+        </div>
+        <button class="primary" style="width:100%" type="submit">Salva valutazione</button>
+      </form>
+      <div class="list" id="gradeList"></div>
+    </div>
+  </section>
+
+  <!-- BOTTOM DOCK -->
+  <nav class="dock">
+    <button class="active" data-page="home" type="button"><span class="ico">🏠</span>Home</button>
+    <button data-page="timer" type="button"><span class="ico">⏱️</span>Timer</button>
+    <button data-page="tasks" type="button"><span class="ico">📚</span>Compiti</button>
+    <button data-page="teacher" type="button"><span class="ico">🎓</span>Docente</button>
+  </nav>
+
+  <!-- SHEET TEMI -->
+  <div class="backdrop" id="backdrop"></div>
+  <div class="sheet" id="themeSheet" role="dialog" aria-label="Scegli tema">
+    <div class="handle"></div>
+    <h2 style="margin:0 0 12px;">Scegli il tema 🎨</h2>
+    <div class="theme-grid">
+      <button class="theme-card" data-theme-val="ocean" type="button">🌊 <strong>Notte Blu</strong><div class="meta">Elegante e profondo</div></button>
+      <button class="theme-card" data-theme-val="emerald" type="button">🌿 <strong>Smeraldo</strong><div class="meta">Fresca e rilassante</div></button>
+      <button class="theme-card" data-theme-val="sunset" type="button">🔥 <strong>Tramonto</strong><div class="meta">Caldo e deciso</div></button>
+      <button class="theme-card" data-theme-val="lavender" type="button">🔮 <strong>Lavanda</strong><div class="meta">Neon &amp; creativo</div></button>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "study_flow_v3";
+    const state = JSON.parse(localStorage.getItem(KEY) || "null") || {
+      theme: "ocean",
+      page: "home",
+      mood: "🎯|Focus",
+      filter: "all",
+      duration: 25 * 60,
+      remaining: 25 * 60,
+      tasks: [],
+      grades: []
+    };
+    let timerId = null;
+    const CIRC = 2 * Math.PI * 88;
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+    const metaPages = {
+      home:    ["Study Flow ✨", "Home, umore e panoramica"],
+      timer:   ["Focus Timer ⏱️", "Sessioni con anello animato"],
+      tasks:   ["Compiti 📚", "Tocca una card per completarla"],
+      teacher: ["Docente 🎓", "Registro rapido e note"]
+    };
+
+    function setPage(name) {
+      state.page = name;
+      save();
+      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === `page-${name}`));
+      document.querySelectorAll(".dock button").forEach(b => b.classList.toggle("active", b.dataset.page === name));
+      document.getElementById("pageTitle").textContent = metaPages[name][0];
+      document.getElementById("pageSub").textContent = metaPages[name][1];
+    }
+
+    function applyTheme(t) {
+      state.theme = t;
+      save();
+      document.documentElement.setAttribute("data-theme", t);
+      document.querySelectorAll(".theme-card").forEach(c => c.classList.toggle("active", c.dataset.themeVal === t));
+    }
+
+    function renderTimer() {
+      document.getElementById("timerText").textContent = fmt(state.remaining);
+      const ratio = state.duration ? state.remaining / state.duration : 1;
+      document.getElementById("ringBar").style.strokeDashoffset = String(CIRC * (1 - ratio));
+    }
+
+    function renderMood() {
+      const [emo, lbl] = state.mood.split("|");
+      document.getElementById("moodLabel").textContent = `${emo} ${lbl}`;
+      document.querySelectorAll(".mood-btn").forEach(b => b.classList.toggle("active", b.dataset.mood === state.mood));
+    }
+
+    function renderStats() {
+      const done = state.tasks.filter(t => t.done).length;
+      document.getElementById("statDone").textContent = done;
+      document.getElementById("statOpen").textContent = state.tasks.length - done;
+      document.getElementById("statGrades").textContent = state.grades.length;
+    }
+
+    function renderTasks() {
+      const list = document.getElementById("taskList");
+      const items = state.tasks.filter(t => state.filter === "all" ? true : state.filter === "done" ? t.done : !t.done);
+      list.innerHTML = items.length ? "" : '<div class="meta">Nessun compito qui ✨</div>';
+      items.forEach(t => {
+        const el = document.createElement("div");
+        el.className = `item ${t.done ? "done" : ""}`;
+        el.innerHTML = `
+          <div style="font-size:1.35rem">${esc(t.face || "🤔")}</div>
+          <div style="flex:1">
+            <div class="title">${esc(t.title)}</div>
+            <div class="meta">${esc(t.subject)}${t.date ? " · " + esc(t.date) : ""}</div>
+          </div>
+          <button class="danger" type="button">✕</button>
+        `;
+        el.addEventListener("click", e => {
+          if (e.target.tagName === "BUTTON") {
+            state.tasks = state.tasks.filter(x => x.id !== t.id);
+          } else {
+            t.done = !t.done;
+          }
+          save(); renderTasks(); renderStats();
+        });
+        list.appendChild(el);
+      });
+    }
+
+    function renderGrades() {
+      const list = document.getElementById("gradeList");
+      list.innerHTML = state.grades.length ? "" : '<div class="meta">Nessuna valutazione salvata 📝</div>';
+      state.grades.forEach(g => {
+        const el = document.createElement("div");
+        el.className = "item";
+        el.innerHTML = `
+          <div style="flex:1">
+            <div class="title">${esc(g.student)}</div>
+            <div class="meta">${esc(g.note || "Senza note")}</div>
+          </div>
+          <span class="pill">${esc(g.value)}</span>
+          <button class="danger" type="button">✕</button>
+        `;
+        el.querySelector("button").addEventListener("click", e => {
+          e.stopPropagation();
+          state.grades = state.grades.filter(x => x.id !== g.id);
+          save(); renderGrades(); renderStats();
+        });
+        list.appendChild(el);
+      });
+    }
+
+    // Sheet temi
+    const sheet = document.getElementById("themeSheet");
+    const backdrop = document.getElementById("backdrop");
+    const openSheet = () => { sheet.classList.add("open"); backdrop.classList.add("open"); };
+    const closeSheet = () => { sheet.classList.remove("open"); backdrop.classList.remove("open"); };
+    document.getElementById("openThemesBtn").onclick = openSheet;
+    backdrop.onclick = closeSheet;
+    document.querySelectorAll(".theme-card").forEach(c => c.onclick = () => { applyTheme(c.dataset.themeVal); closeSheet(); });
+
+    // Navigazione
+    document.querySelectorAll(".dock button").forEach(b => b.onclick = () => setPage(b.dataset.page));
+    document.getElementById("jumpTimerBtn").onclick = () => setPage("timer");
+    document.getElementById("jumpTasksBtn").onclick = () => setPage("tasks");
+
+    // Mood
+    document.querySelectorAll(".mood-btn").forEach(b => b.onclick = () => { state.mood = b.dataset.mood; save(); renderMood(); });
+
+    // Timer
+    document.querySelectorAll(".preset").forEach(b => b.onclick = () => {
+      clearInterval(timerId); timerId = null;
+      state.duration = Number(b.dataset.min) * 60;
+      state.remaining = state.duration;
+      document.getElementById("timerStatus").textContent = "Pronto";
+      save(); renderTimer();
+    });
+    document.getElementById("startBtn").onclick = () => {
+      if (timerId) return;
+      document.getElementById("timerStatus").textContent = "In corso 🔥";
+      timerId = setInterval(() => {
+        if (state.remaining > 0) { state.remaining--; renderTimer(); }
+        else { clearInterval(timerId); timerId = null; document.getElementById("timerStatus").textContent = "Finito 🎉"; }
+      }, 1000);
+    };
+    document.getElementById("pauseBtn").onclick = () => { clearInterval(timerId); timerId = null; document.getElementById("timerStatus").textContent = "In pausa"; save(); };
+    document.getElementById("resetBtn").onclick = () => { clearInterval(timerId); timerId = null; state.remaining = state.duration; document.getElementById("timerStatus").textContent = "Pronto"; save(); renderTimer(); };
+
+    // Form compiti
+    document.getElementById("taskForm").onsubmit = e => {
+      e.preventDefault();
+      const title = document.getElementById("taskTitle").value.trim();
+      if (!title) return;
+      state.tasks.unshift({
+        id: crypto.randomUUID(),
+        title,
+        date: document.getElementById("taskDate").value,
+        subject: document.getElementById("taskSubject").value,
+        face: document.getElementById("taskFace").value,
+        done: false
+      });
+      e.target.reset();
+      save(); renderTasks(); renderStats();
+    };
+    document.querySelectorAll(".filter-btn").forEach(b => b.onclick = () => { state.filter = b.dataset.filter; save(); renderTasks(); });
+
+    // Form docente
+    document.getElementById("gradeForm").onsubmit = e => {
+      e.preventDefault();
+      const student = document.getElementById("studentName").value.trim();
+      const value = document.getElementById("gradeValue").value.trim();
+      if (!student || !value) return;
+      state.grades.unshift({ id: crypto.randomUUID(), student, value, note: document.getElementById("gradeNote").value.trim() });
+      e.target.reset();
+      save(); renderGrades(); renderStats();
+    };
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    applyTheme(state.theme);
+    setPage(state.page);
+    renderMood();
+    renderTimer();
+    renderTasks();
+    renderGrades();
+    renderStats();
+  </script>
+</body>
+</html>
