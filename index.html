@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Flow</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <style>
+    :root { --bg: #f4f6fb; --card: #fff; --text: #0f172a; --accent: #2563eb; --muted: #64748b; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+    h1 { margin: 0 0 10px; font-size: 1.5rem; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    button, input, select { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    button { background: var(--accent); color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button.sec { background: #e2e8f0; color: var(--text); }
+    .timer { font-size: 2.2rem; font-weight: 700; text-align: center; margin: 8px 0; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+    .done { text-decoration: line-through; color: var(--muted); }
+    .meta { color: var(--muted); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Study Flow</h1>
+      <div class="row">
+        <button id="roleStudent" class="sec">Modalità Studente</button>
+        <button id="roleTeacher" class="sec">Modalità Docente</button>
+      </div>
+      <p id="roleHint" class="meta"></p>
+    </div>
+
+    <div class="card" id="timerCard">
+      <strong>Timer Pomodoro</strong>
+      <div class="timer" id="timerDisplay">25:00</div>
+      <div class="row" style="justify-content:center">
+        <button id="startBtn">Avvia</button>
+        <button id="pauseBtn" class="sec">Pausa</button>
+        <button id="resetBtn" class="sec">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong id="listTitle">Agenda</strong>
+      <div class="row" style="margin-top:10px">
+        <input id="itemText" placeholder="Es. Verifica matematica o compito..." style="flex:1;min-width:180px">
+        <input id="itemDate" type="date">
+        <button id="addBtn">Aggiungi</button>
+      </div>
+      <ul id="itemsList"></ul>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'study_flow_v1';
+    const state = JSON.parse(localStorage.getItem(KEY) || 'null') || { role: 'student', items: [] };
+    let seconds = 25 * 60, interval = null;
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const fmt = (s) => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+
+    function render() {
+      const isTeacher = state.role === 'teacher';
+      document.getElementById('roleStudent').className = isTeacher ? 'sec' : '';
+      document.getElementById('roleTeacher').className = isTeacher ? '' : 'sec';
+      document.getElementById('roleHint').textContent = isTeacher
+        ? 'Vista Docente: agenda lezioni, verifiche e promemoria.'
+        : 'Vista Studente: timer studio, compiti e scadenze.';
+      document.getElementById('timerCard').style.display = isTeacher ? 'none' : 'block';
+      document.getElementById('listTitle').textContent = isTeacher ? 'Agenda Docente & Promemoria' : 'Compiti & Verifiche';
+
+      const ul = document.getElementById('itemsList');
+      ul.innerHTML = '';
+      state.items
+        .filter(x => x.role === state.role)
+        .forEach((item) => {
+          const li = document.createElement('li');
+          li.innerHTML = `<span class="${item.done ? 'done' : ''}">${item.text} <small class="meta">${item.date || ''}</small></span>`;
+          const box = document.createElement('div');
+          box.className = 'row';
+          const ok = document.createElement('button');
+          ok.className = 'sec';
+          ok.textContent = item.done ? 'Riattiva' : 'Fatto';
+          ok.onclick = () => { item.done = !item.done; save(); render(); };
+          const del = document.createElement('button');
+          del.className = 'sec';
+          del.textContent = '×';
+          del.onclick = () => { state.items = state.items.filter(i => i.id !== item.id); save(); render(); };
+          box.append(ok, del);
+          li.appendChild(box);
+          ul.appendChild(li);
+        });
+    }
+
+    document.getElementById('roleStudent').onclick = () => { state.role = 'student'; save(); render(); };
+    document.getElementById('roleTeacher').onclick = () => { state.role = 'teacher'; save(); render(); };
+    document.getElementById('addBtn').onclick = () => {
+      const inp = document.getElementById('itemText');
+      const dt = document.getElementById('itemDate');
+      if (!inp.value.trim()) return;
+      state.items.unshift({ id: Date.now(), role: state.role, text: inp.value.trim(), date: dt.value, done: false });
+      inp.value = '';
+      save(); render();
+    };
+
+    document.getElementById('startBtn').onclick = () => {
+      if (interval) return;
+      interval = setInterval(() => {
+        if (seconds > 0) { seconds--; document.getElementById('timerDisplay').textContent = fmt(seconds); }
+      }, 1000);
+    };
+    document.getElementById('pauseBtn').onclick = () => { clearInterval(interval); interval = null; };
+    document.getElementById('resetBtn').onclick = () => { clearInterval(interval); interval = null; seconds = 25 * 60; document.getElementById('timerDisplay').textContent = fmt(seconds); };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    render();
+  </script>
+</body>
+</html>
