@@ -873,5 +873,54 @@
     });
   }
 })();
+</script> <script>
+(function () {
+  async function fetchWiki(q) {
+    const query = (q || "").trim();
+    if (query.length < 2) return null;
+    const url = "https://it.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(query);
+    let res = await fetch(url);
+    if (!res.ok) {
+      const sUrl = "https://it.wikipedia.org/w/api.php?action=opensearch&format=json&origin=*&limit=1&search=" + encodeURIComponent(query);
+      const sData = await (await fetch(sUrl)).json();
+      const title = sData && sData[1] && sData[1][0];
+      if (!title) return null;
+      res = await fetch("https://it.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title));
+      if (!res.ok) return null;
+    }
+    return res.json();
+  }
+
+  function renderBox(target, data) {
+    let box = document.getElementById("wiki-fallback-box");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "wiki-fallback-box";
+      box.style.cssText = "margin:12px 0;padding:14px;border-radius:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);line-height:1.45;font-size:14px;";
+      target.insertAdjacentElement("afterend", box);
+    }
+    if (!data) {
+      box.innerHTML = "Nessuna spiegazione trovata su Wikipedia.";
+      return;
+    }
+    const link = data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page;
+    box.innerHTML =
+      "<div style='font-size:12px;opacity:.75;margin-bottom:4px;'>Fonte: Wikipedia</div>" +
+      "<div style='font-weight:700;font-size:16px;margin-bottom:6px;'>" + (data.title || "") + "</div>" +
+      "<div>" + (data.extract || "") + "</div>" +
+      (link ? "<div style='margin-top:8px;'><a href='" + link + "' target='_blank' rel='noopener noreferrer' style='color:#93c5fd;'>Apri su Wikipedia</a></div>" : "");
+  }
+
+  let t = null;
+  document.addEventListener("input", (e) => {
+    const el = e.target;
+    if (!el || el.tagName !== "INPUT") return;
+    clearTimeout(t);
+    t = setTimeout(async () => {
+      const data = await fetchWiki(el.value);
+      if (el.value.trim().length >= 2) renderBox(el.parentElement || el, data);
+    }, 500);
+  });
+})();
 </script></body>
 </html>
