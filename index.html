@@ -1514,5 +1514,83 @@
   }
   tag.textContent = css;
 })();
+</script><script>
+(function () {
+  const animCss = `
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* 1. Transizione morbida al cambio tema */
+    html[data-theme] body,
+    html[data-theme] section [class*="grid"] > div,
+    html[data-theme] .card [class*="grid"] > div,
+    html[data-theme] [class*="card"] [class*="grid"] > div,
+    html[data-theme] [class*="stats"] > div,
+    button, [role="button"] {
+      transition: background-color 0.28s ease, border-color 0.28s ease, color 0.22s ease, transform 0.14s ease;
+    }
+
+    /* 2. Micro-feedback al tap (senza scatti) */
+    button:active, [role="button"]:active {
+      transform: scale(0.97);
+    }
+
+    /* 3. Entrata discreta per card/sezioni */
+    @keyframes sfFadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .sf-anim-enter {
+      animation: sfFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* 4. Respiro aurora solo quando è attivo il tema aurora */
+    @keyframes sfAuroraShift {
+      0%, 100% { filter: hue-rotate(0deg) saturate(1); }
+      50% { filter: hue-rotate(10deg) saturate(1.08); }
+    }
+    html[data-theme="aurora"] body::before {
+      content: "";
+      position: fixed;
+      inset: -15%;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(168, 85, 247, 0.14), transparent 45%);
+      animation: sfAuroraShift 14s ease-in-out infinite;
+    }
+  `;
+
+  let styleEl = document.getElementById("studyflow-anim-system");
+  if (!styleEl) {
+    styleEl = document.createElement("style");
+    styleEl.id = "studyflow-anim-system";
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent = animCss;
+
+  // Applica l'entrata solo ai blocchi visibili senza ri-animarli all'infinito
+  const targets = document.querySelectorAll(
+    'section [class*="grid"] > div, .card, [class*="card"], [class*="stats"] > div'
+  );
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("sf-anim-enter");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    targets.forEach((el) => io.observe(el));
+  } else {
+    targets.forEach((el) => el.classList.add("sf-anim-enter"));
+  }
+})();
 </script></body>
 </html>
