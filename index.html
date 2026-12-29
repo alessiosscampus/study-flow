@@ -1172,5 +1172,21 @@
     border: none !important;
     color: #f2ede4 !important;
   }
-</style></body>
+</style><script>
+(function () {
+  const cleanStrayBrace = () => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const toRemove = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && n.nodeValue.trim() === "}") {
+        toRemove.push(n);
+      }
+    }
+    toRemove.forEach((node) => node.remove());
+  };
+  cleanStrayBrace();
+  new MutationObserver(cleanStrayBrace).observe(document.body, { childList: true, subtree: true });
+})();
+</script></body>
 </html>
