@@ -1431,5 +1431,35 @@
   };
   cleanBrace();
   new MutationObserver(cleanBrace).observe(document.body, { childList: true, subtree: true });
+</script><style id="studyflow-aurora-force">
+  html, body, #root, #app, main {
+    background: #060813 !important;
+    color: #f8fafc !important;
+  }
+  section, .card, [class*="card"], [class*="panel"], [class*="box"] {
+    background: rgba(16, 22, 44, 0.82) !important;
+    color: #f8fafc !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45) !important;
+  }
+  button, [role="button"] {
+    background: linear-gradient(135deg, #7c3aed, #06b6d4) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+  }
+</style>
+<script>
+  (function () {
+    const nukeBrace = () => {
+      document.querySelectorAll("body *").forEach((el) => {
+        if (el.children.length === 0 && el.textContent && el.textContent.trim() === "}") {
+          el.remove();
+        }
+      });
+    };
+    nukeBrace();
+    setTimeout(nukeBrace, 300);
+    setTimeout(nukeBrace, 1200);
+  })();
 </script></body>
 </html>
