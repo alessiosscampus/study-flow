@@ -1173,20 +1173,265 @@
     color: #f2ede4 !important;
   }
 </style><script>
+<style id="studyflow-spectacular-ui">
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #060813;
+    --glass: rgba(16, 22, 44, 0.72);
+    --glass-strong: rgba(24, 33, 64, 0.88);
+    --line: rgba(255, 255, 255, 0.14);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --a1: #7c3aed;
+    --a2: #06b6d4;
+    --a3: #f43f5e;
+  }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg) !important;
+    color: var(--text) !important;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: calc(108px + env(safe-area-inset-bottom)) !important;
+    overflow-x: hidden;
+  }
+
+  /* Sfondo aurora animato via CSS (zero immagini esterne) */
+  #sf-aurora-bg {
+    position: fixed;
+    inset: -25%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 20% 25%, rgba(124, 58, 237, 0.42), transparent 45%),
+      radial-gradient(circle at 80% 20%, rgba(6, 182, 212, 0.34), transparent 45%),
+      radial-gradient(circle at 55% 85%, rgba(244, 63, 94, 0.26), transparent 50%);
+    filter: blur(48px);
+    animation: sfAuroraDrift 14s ease-in-out infinite alternate;
+  }
+
+  @keyframes sfAuroraDrift {
+    0%   { transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg); }
+    50%  { transform: translate3d(-3%, 2%, 0) scale(1.06) rotate(3deg); }
+    100% { transform: translate3d(3%, -2%, 0) scale(1.03) rotate(-2deg); }
+  }
+
+  /* Barra progresso in alto */
+  #sf-scroll-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3.5px;
+    width: 0%;
+    z-index: 9999;
+    background: linear-gradient(90deg, var(--a2), var(--a1), var(--a3));
+    box-shadow: 0 0 14px rgba(6, 182, 212, 0.85);
+    pointer-events: none;
+  }
+
+  /* Header con bordo luminoso */
+  header, [class*="header"] {
+    background: rgba(9, 13, 28, 0.78) !important;
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid var(--line) !important;
+    border-radius: 0 0 26px 26px !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  /* Card principali con effetto vetro e micro-entrata */
+  section, .card, [class*="card"], [class*="panel"], [class*="box"] {
+    background: var(--glass) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 24px !important;
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    animation: sfCardIn 0.45s cubic-bezier(0.2, 0.85, 0.2, 1) both;
+  }
+
+  @keyframes sfCardIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  section > div, .card > div, [class*="card"] > div, [class*="panel"] > div {
+    box-shadow: none !important;
+  }
+
+  /* Input e select anti-taglio su iPhone */
+  input, select, textarea {
+    background: var(--glass-strong) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 16px !important;
+    padding: 12px 14px !important;
+    font-size: 16px !important;
+    min-width: 0;
+    max-width: 100%;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none !important;
+    border-color: var(--a2) !important;
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.28), 0 0 24px rgba(124, 58, 237, 0.25) !important;
+  }
+
+  /* Bottoni con riflesso animato */
+  button, [role="button"] {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--a1), var(--a2)) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-radius: 16px !important;
+    font-weight: 700 !important;
+    min-height: 46px;
+    box-shadow: 0 10px 26px rgba(124, 58, 237, 0.36) !important;
+    transition: transform 0.14s ease, filter 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button::after, [role="button"]::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -120%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+    transform: skewX(-20deg);
+    animation: sfShine 5.5s ease-in-out infinite;
+  }
+
+  @keyframes sfShine {
+    0%, 78% { left: -120%; }
+    95%, 100% { left: 160%; }
+  }
+
+  button:active, [role="button"]:active {
+    transform: scale(0.95) !important;
+  }
+
+  /* Box Wikipedia con badge animato */
+  #wiki-fallback-box,
+  #studyflow-external-box > div {
+    background: linear-gradient(155deg, rgba(124, 58, 237, 0.2), rgba(10, 15, 32, 0.94)) !important;
+    border: 1px solid rgba(6, 182, 212, 0.5) !important;
+    border-radius: 22px !important;
+    padding: 16px 18px !important;
+    box-shadow: 0 16px 40px rgba(6, 182, 212, 0.18) !important;
+  }
+
+  /* Mini sticker animato in basso a destra (senza bloccare i tap) */
+  #sf-pulse-badge {
+    position: fixed;
+    right: 16px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  #sf-pulse-badge .ring {
+    transform-origin: center;
+    animation: sfSpin 9s linear infinite;
+  }
+
+  @keyframes sfSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Dock inferiore fluttuante */
+  nav, [class*="bottom-nav"], [class*="tabbar"] {
+    left: 14px !important;
+    right: 14px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    background: rgba(9, 13, 28, 0.84) !important;
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 26px !important;
+    padding: 6px 10px !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  nav a, nav button {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: var(--muted) !important;
+  }
+
+  nav a::after, nav button::after { display: none !important; }
+
+  nav [aria-selected="true"],
+  nav [aria-current="page"],
+  nav .active {
+    color: #fff !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-radius: 18px !important;
+  }
+</style>
+
+<div id="sf-aurora-bg" aria-hidden="true"></div>
+<div id="sf-scroll-bar" aria-hidden="true"></div>
+
+<div id="sf-pulse-badge" aria-hidden="true">
+  <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+    <circle class="ring" cx="22" cy="22" r="18" stroke="url(#sfGrad)" stroke-width="2" stroke-dasharray="7 6" />
+    <circle cx="22" cy="22" r="5" fill="#22d3ee">
+      <animate attributeName="r" values="4;6.5;4" dur="2.2s" repeatCount="indefinite" />
+    </circle>
+    <defs>
+      <linearGradient id="sfGrad" x1="0" y1="0" x2="44" y2="44">
+        <stop offset="0%" stop-color="#7c3aed" />
+        <stop offset="50%" stop-color="#06b6d4" />
+        <stop offset="100%" stop-color="#f43f5e" />
+      </linearGradient>
+    </defs>
+  </svg>
+</div>
+
+<script>
 (function () {
-  const cleanStrayBrace = () => {
+  const bar = document.getElementById("sf-scroll-bar");
+  const updateScroll = () => {
+    if (!bar) return;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    bar.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + "%";
+  };
+  window.addEventListener("scroll", updateScroll, { passive: true });
+  updateScroll();
+
+  // Spotlight reattivo al tap sulle card
+  document.addEventListener("pointerdown", (e) => {
+    const card = e.target.closest("section, .card, [class*='card'], [class*='panel']");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
+    const y = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
+    card.style.backgroundImage =
+      `radial-gradient(260px circle at ${x}% ${y}%, rgba(34, 211, 238, 0.18), transparent 65%)`;
+  }, { passive: true });
+
+  // Pulizia finale di eventuali "}" isolate nel testo
+  const cleanBrace = () => {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const toRemove = [];
+    const nodes = [];
     let n;
     while ((n = walker.nextNode())) {
-      if (n.nodeValue && n.nodeValue.trim() === "}") {
-        toRemove.push(n);
-      }
+      if (n.nodeValue && n.nodeValue.trim() === "}") nodes.push(n);
     }
-    toRemove.forEach((node) => node.remove());
+    nodes.forEach((node) => node.remove());
   };
-  cleanStrayBrace();
-  new MutationObserver(cleanStrayBrace).observe(document.body, { childList: true, subtree: true });
+  cleanBrace();
+  new MutationObserver(cleanBrace).observe(document.body, { childList: true, subtree: true });
 })();
+</script>
 </script></body>
 </html>
