@@ -1489,5 +1489,30 @@
   removeBodyStrayBrace();
   new MutationObserver(removeBodyStrayBrace).observe(document.body, { childList: true });
 })();
+</script><script>
+(function () {
+  const css = `
+    html[data-theme="aurora"] { --sf-bg: #060813; --sf-surface: rgba(15, 23, 42, 0.92); --sf-text: #f8fafc; --sf-border: rgba(148, 163, 184, 0.25); }
+    html[data-theme="dark"] { --sf-bg: #0b0f17; --sf-surface: #141b29; --sf-text: #f1f5f9; --sf-border: rgba(148, 163, 184, 0.25); }
+    html[data-theme="light"] { --sf-bg: #f4f1ea; --sf-surface: #ffffff; --sf-text: #111827; --sf-border: rgba(17, 24, 39, 0.16); }
+    html[data-theme="forest"] { --sf-bg: #071612; --sf-surface: #102821; --sf-text: #ecfdf5; --sf-border: rgba(52, 211, 153, 0.28); }
+    html[data-theme] body { background: var(--sf-bg) !important; color: var(--sf-text) !important; }
+    html[data-theme] section [class*="grid"] > div,
+    html[data-theme] .card [class*="grid"] > div,
+    html[data-theme] [class*="card"] [class*="grid"] > div,
+    html[data-theme] [class*="stats"] > div {
+      background: var(--sf-surface) !important;
+      color: var(--sf-text) !important;
+      border-color: var(--sf-border) !important;
+    }
+  `;
+  let tag = document.getElementById("studyflow-themes-system");
+  if (!tag) {
+    tag = document.createElement("style");
+    tag.id = "studyflow-themes-system";
+    document.head.appendChild(tag);
+  }
+  tag.textContent = css;
+})();
 </script></body>
 </html>
