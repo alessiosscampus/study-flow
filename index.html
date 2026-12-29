@@ -1461,5 +1461,37 @@
     setTimeout(nukeBrace, 300);
     setTimeout(nukeBrace, 1200);
   })();
+</script><style id="studyflow-aurora-stats-fix">
+  /* Forza testo scuro o card scure sulle 3 stat (Minuti / Media / Da fare) */
+  section [class*="grid"] > div,
+  section [class*="flex"] > div,
+  .card [class*="grid"] > div,
+  [class*="card"] [class*="grid"] > div,
+  [class*="stats"] > div {
+    background: rgba(15, 23, 42, 0.92) !important;
+    background-image: none !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  }
+
+  section [class*="grid"] > div *,
+  .card [class*="grid"] > div *,
+  [class*="card"] [class*="grid"] > div * {
+    color: #f8fafc !important;
+  }
+</style>
+
+<script>
+(function () {
+  const removeBodyStrayBrace = () => {
+    document.body.childNodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE && node.textContent && node.textContent.trim() === "}") {
+        node.remove();
+      }
+    });
+  };
+  removeBodyStrayBrace();
+  new MutationObserver(removeBodyStrayBrace).observe(document.body, { childList: true });
+})();
 </script></body>
 </html>
