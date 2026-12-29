@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f1d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Study Flow</title>
+  <style>
+    :root {
+      --bg: #080d1a; --surface: #10182c; --surface-2: #17223d; --surface-3: #1e2d50;
+      --surface-grad: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01));
+      --nav: rgba(12, 19, 36, 0.92); --text: #f6f8ff; --muted: #96a8c9;
+      --accent: #6366f1; --accent-2: #ec4899; --accent-glow: rgba(99, 102, 241, 0.32);
+      --ok: #22c55e; --warn: #f59e0b; --danger: #f43f5e;
+      --border: rgba(255, 255, 255, 0.09); --border-hi: rgba(255, 255, 255, 0.2); --radius: 22px;
+    }
+    [data-theme="paper"] {
+      --bg: #f6f3ec; --surface: #ffffff; --surface-2: #f1ede4; --surface-3: #e6dfd2;
+      --surface-grad: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.96));
+      --nav: rgba(255, 255, 255, 0.94); --text: #111827; --muted: #64748b;
+      --accent: #2563eb; --accent-2: #06b6d4; --accent-glow: rgba(37, 99, 235, 0.18);
+      --ok: #16a34a; --warn: #d97706; --danger: #e11d48;
+      --border: rgba(15, 23, 42, 0.09); --border-hi: rgba(15, 23, 42, 0.18);
+    }
+    [data-theme="forest"] {
+      --bg: #06120e; --surface: #0d2019; --surface-2: #143227; --surface-3: #1c4435;
+      --surface-grad: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.01));
+      --nav: rgba(10, 26, 20, 0.92); --text: #ecfdf5; --muted: #86b8a2;
+      --accent: #10b981; --accent-2: #a3e635; --accent-glow: rgba(16, 185, 129, 0.28);
+      --ok: #34d399; --warn: #fbbf24; --danger: #fb7185;
+      --border: rgba(255, 255, 255, 0.09); --border-hi: rgba(255, 255, 255, 0.18);
+    }
+    [data-theme="sunset"] {
+      --bg: #150914; --surface: #221020; --surface-2: #31172f; --surface-3: #421f3f;
+      --surface-grad: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01));
+      --nav: rgba(28, 12, 26, 0.92); --text: #fff5f7; --muted: #d4a3b8;
+      --accent: #f97316; --accent-2: #ec4899; --accent-glow: rgba(249, 115, 22, 0.3);
+      --ok: #4ade80; --warn: #facc15; --danger: #fb7185;
+      --border: rgba(255, 255, 255, 0.1); --border-hi: rgba(255, 255, 255, 0.22);
+    }
+    [data-theme="lavender"] {
+      --bg: #110d24; --surface: #1b1538; --surface-2: #261e4d; --surface-3: #332866;
+      --surface-grad: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01));
+      --nav: rgba(22, 17, 46, 0.92); --text: #f5f3ff; --muted: #b5addb;
+      --accent: #a855f7; --accent-2: #38bdf8; --accent-glow: rgba(168, 85, 247, 0.3);
+      --ok: #34d399; --warn: #fbbf24; --danger: #fb7185;
+      --border: rgba(255, 255, 255, 0.1); --border-hi: rgba(255, 255, 255, 0.22);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      background:
+        radial-gradient(780px 380px at 15% -90px, var(--accent-glow), transparent 65%),
+        radial-gradient(620px 320px at 90% 0%, rgba(236, 72, 153, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text); min-height: 100vh; padding-bottom: calc(98px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 18px 16px 28px; }
+    .ico { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .ico svg { width: 100%; height: 100%; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+
+    .toast {
+      position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translate(-50%, -140%);
+      z-index: 140; background: var(--surface-3); border: 1px solid var(--border-hi); color: var(--text);
+      padding: 10px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.4); transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+      pointer-events: none; white-space: nowrap;
+    }
+    .toast.show { transform: translate(-50%, 0); }
+
+    /* MENU 3 PUNTINI */
+    .menu-backdrop { position: fixed; inset: 0; z-index: 110; display: none; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); }
+    .menu-backdrop.open { display: block; }
+    .menu-popover {
+      position: fixed; top: calc(64px + env(safe-area-inset-top)); right: 16px; z-index: 120;
+      width: 248px; display: none; flex-direction: column; gap: 4px; padding: 8px;
+      background: var(--surface); border: 1px solid var(--border-hi); border-radius: 20px;
+      box-shadow: 0 22px 50px rgba(0,0,0,0.45);
+    }
+    .menu-popover.open { display: flex; animation: fadeIn 0.16s ease; }
+    .pop-item {
+      width: 100%; justify-content: flex-start; background: transparent; border: none;
+      color: var(--text); padding: 11px 12px; border-radius: 13px; font-size: 0.88rem;
+    }
+    .pop-item:hover { background: var(--surface-2); }
+    .pop-item.danger { color: var(--danger); }
+    .pop-sep { height: 1px; background: var(--border); margin: 4px 6px; }
+
+    .focus-overlay {
+      position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column;
+      align-items: center; justify-content: space-between; text-align: center;
+      padding: calc(28px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
+      background: radial-gradient(700px 500px at 50% 35%, var(--focus-glow, var(--accent-glow)), transparent 70%), var(--bg);
+      color: var(--text);
+    }
+    .focus-overlay.open { display: flex; animation: fadeIn 0.22s ease; }
+    .focus-top { width: 100%; max-width: 520px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .focus-subj { font-size: 1rem; font-weight: 800; }
+    .focus-time { font-size: clamp(4.2rem, 19vw, 7.2rem); font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1; }
+    .focus-ambient { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+    .focus-controls { width: 100%; max-width: 360px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+    .auth-card { width: 100%; max-width: 420px; background: var(--surface-grad), var(--surface); border: 1px solid var(--border); border-radius: 28px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); }
+    .auth-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 14px; margin-bottom: 16px; }
+    .auth-tabs button { border: none; background: transparent; color: var(--muted); padding: 9px; border-radius: 11px; }
+    .auth-tabs button.active { background: var(--surface); color: var(--text); }
+    .auth-err { color: var(--danger); font-size: 0.84rem; min-height: 20px; margin-top: 8px; font-weight: 600; }
+
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo { width: 44px; height: 44px; border-radius: 15px; flex-shrink: 0; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; display: grid; place-items: center; box-shadow: 0 10px 26px var(--accent-glow); }
+    h1 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.025em; }
+    .sub { color: var(--muted); font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badges { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+    .chip { display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 0.76rem; font-weight: 700; color: var(--text); white-space: nowrap; }
+    .chip.lvl { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 999px; padding: 0; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 1rem; }
+
+    .page { display: none; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { position: relative; overflow: hidden; background: var(--surface-grad), var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 13px; }
+    .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent, var(--border-hi), transparent); pointer-events: none; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-title { margin: 0; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+
+    .hero { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .hero-copy { min-width: 0; flex: 1; }
+    .hero-time { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .ring-wrap { position: relative; width: 78px; height: 78px; flex-shrink: 0; display: grid; place-items: center; }
+    .ring-wrap svg { width: 78px; height: 78px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--surface-2); stroke-width: 6; }
+    .ring-fg { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.35s ease; }
+    .ring-label { position: absolute; font-size: 0.78rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .goal-bar { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .goal-top { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .bar { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.3s ease; }
+
+    .countdown-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 15px; border-radius: 18px; margin-bottom: 13px;
+      background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(236,72,153,0.14));
+      border: 1px solid var(--border-hi);
+    }
+    .countdown-days { font-weight: 800; font-size: 0.9rem; color: var(--accent-2); white-space: nowrap; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .kpi { background: var(--surface-grad), var(--surface); border: 1px solid var(--border); border-radius: 19px; padding: 13px 12px; min-width: 0; }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: var(--muted); font-size: 0.74rem; font-weight: 700; }
+    .kpi-val { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 6px; }
+
+    button, select, input, textarea { font: inherit; border-radius: 14px; border: 1px solid var(--border); padding: 11px 12px; color: var(--text); background: var(--surface-2); outline: none; }
+    input, select, textarea { width: 100%; }
+    textarea { min-height: 100px; resize: vertical; }
+    button { cursor: pointer; font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.1s ease; position: relative; z-index: 2; }
+    button:active { transform: scale(0.96); }
+    button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; box-shadow: 0 8px 22px var(--accent-glow); }
+    button.ok { background: var(--ok); border-color: transparent; color: #052212; }
+    button.ghost { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    button.danger { background: transparent; border-color: rgba(244,63,94,0.38); color: var(--danger); padding: 7px 10px; font-size: 0.8rem; }
+    button.mini { padding: 6px 9px; font-size: 0.76rem; border-radius: 10px; }
+    button.pill { border-radius: 999px; padding: 7px 12px; font-size: 0.82rem; background: var(--surface-2); }
+    button.pill.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; }
+
+    .back-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .back-title { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .timer-center { text-align: center; padding: 8px 4px; }
+    .timer-big { font-size: clamp(3.3rem, 13vw, 4.8rem); font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 14px 0 16px; }
+    .custom-min { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 260px; margin: 12px auto 10px; }
+    .custom-min input { text-align: center; font-weight: 800; font-size: 1.05rem; width: 92px; padding: 9px 8px; }
+    .preset-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-bottom: 12px; }
+
+    .form-grid { display: grid; gap: 10px; }
+    .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .subj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+    .subj-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
+    .subj-avatar { font-size: 1.55rem; line-height: 1; }
+    .subj-line { height: 4px; border-radius: 999px; width: 100%; }
+
+    .flashcard { background: var(--surface-2); border: 1px solid var(--border-hi); border-radius: 16px; padding: 14px; margin-top: 9px; cursor: pointer; }
+    .flash-q { font-weight: 800; font-size: 0.94rem; }
+    .flash-a { color: var(--accent-2); font-size: 0.88rem; margin-top: 6px; display: none; }
+    .flashcard.flipped .flash-a { display: block; }
+    .calc-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .calc-res { font-weight: 800; font-size: 0.9rem; color: var(--ok); margin-top: 8px; }
+
+    .row-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); margin-top: 8px; }
+    .row-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .row-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .row-title { font-weight: 700; font-size: 0.93rem; word-break: break-word; }
+    .done { text-decoration: line-through; opacity: 0.5; }
+    .meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .grade-badge { min-width: 46px; text-align: center; font-weight: 800; font-size: 0.95rem; padding: 6px 10px; border-radius: 12px; background: var(--surface-3); font-variant-numeric: tabular-nums; }
+    .g-ok { color: var(--ok); } .g-mid { color: var(--warn); } .g-bad { color: var(--danger); }
+    .profile-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .avatar-circle { width: 46px; height: 46px; border-radius: 999px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+    .stat-bar-wrap { margin-top: 10px; }
+    .stat-bar-lbl { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 5px; }
+    .stat-bar-bg { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .stat-bar-fg { height: 100%; border-radius: 999px; }
+    .empty-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 16px; background: var(--surface-2); border: 1px dashed var(--border-hi); color: var(--muted); font-size: 0.86rem; }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--ok); flex-shrink: 0; }
+
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--nav); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); }
+    .nav button { background: transparent; border: none; color: var(--muted); flex-direction: column; gap: 4px; padding: 6px 2px; font-size: 0.72rem; font-weight: 700; }
+    .nav button.active { color: var(--accent); }
+    .nav .ico { width: 21px; height: 21px; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div id="menuBackdrop" class="menu-backdrop" onclick="closeTopMenu()"></div>
+
+  <!-- POPOVER 3 PUNTINI IN ALTO -->
+  <div id="topMenu" class="menu-popover">
+    <button type="button" class="pop-item" onclick="menuGo('schedule')">📅 Orario settimanale</button>
+    <button type="button" class="pop-item" onclick="menuGo('stats')">📊 Statistiche & Storico</button>
+    <button type="button" class="pop-item" onclick="menuGo('notes')">📝 Appunti rapidi</button>
+    <button type="button" class="pop-item" onclick="closeTopMenu(); shareSummary();">↗ Condividi riepilogo</button>
+    <div class="pop-sep"></div>
+    <button type="button" class="pop-item" onclick="menuGo('more')">⚙️ Tema, account & backup</button>
+  </div>
+
+  <!-- FOCUS MODE FULLSCREEN -->
+  <div id="focusOverlay" class="focus-overlay">
+    <div class="focus-top">
+      <button type="button" class="ghost" onclick="closeFocus()" style="padding:8px 14px;">✕ Chiudi</button>
+      <div class="focus-subj" id="focusSubjLabel">Sessione libera</div>
+      <button type="button" class="ghost" onclick="addMinutes(5)" style="padding:8px 12px;">+5m</button>
+    </div>
+    <div>
+      <div class="focus-time" id="focusTimeDisplay">30:00</div>
+      <div class="meta" style="margin-top:8px;">Suono ambientale</div>
+      <div class="focus-ambient">
+        <button type="button" class="pill active" data-amb="off" onclick="setAmbient('off')">Off</button>
+        <button type="button" class="pill" data-amb="rain" onclick="setAmbient('rain')">Pioggia</button>
+        <button type="button" class="pill" data-amb="pink" onclick="setAmbient('pink')">Focus Noise</button>
+        <button type="button" class="pill" data-amb="pad" onclick="setAmbient('pad')">Soft Pad</button>
+      </div>
+    </div>
+    <div class="focus-controls">
+      <button type="button" class="primary" onclick="startTimer()">Avvia</button>
+      <button type="button" class="ghost" onclick="pauseTimer()">Pausa</button>
+      <button type="button" class="ghost" onclick="resetTimer()">Reset</button>
+      <button type="button" class="ok" onclick="applyPreset(5)">5m rest</button>
+    </div>
+  </div>
+
+  <!-- AUTH -->
+  <div id="authScreen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-top">
+        <div class="logo"><span class="ico"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span></div>
+        <div><h1>Study Flow</h1><div class="sub">Il tuo spazio studio, a modo tuo</div></div>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" id="tabLogin" class="active" onclick="setAuthTab('login')">Accedi</button>
+        <button type="button" id="tabRegister" onclick="setAuthTab('register')">Registrati</button>
+      </div>
+      <form id="authForm" class="form-grid" novalidate>
+        <input id="authName" type="text" placeholder="Nome o nickname" style="display:none;">
+        <input id="authEmail" type="email" placeholder="Email" autocomplete="username">
+        <input id="authPass" type="password" placeholder="Password (min. 4 caratteri)" autocomplete="current-password">
+        <button class="primary" type="submit" id="authSubmit">Accedi</button>
+      </form>
+      <div class="auth-err" id="authErr"></div>
+      <button type="button" id="guestBtn" class="ghost" style="width:100%; margin-top:8px;">Continua come ospite</button>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="appScreen" style="display:none;">
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <div class="logo"><span class="ico"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span></div>
+          <div><h1>Study Flow</h1><div class="sub" id="todayDate">Workspace</div></div>
+        </div>
+        <div class="badges">
+          <button type="button" id="privacyBtn" class="icon-btn" title="Nascondi voti" onclick="togglePrivacy()">
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          </button>
+          <div class="chip lvl" id="lvlBadge">Lv. 1</div>
+          <button type="button" class="icon-btn" title="Menu" onclick="toggleTopMenu()">•••</button>
+        </div>
+      </header>
+
+      <!-- HOME PULITA -->
+      <section id="page-home" class="page active">
+        <div id="countdownBox"></div>
+
+        <div class="card">
+          <div class="hero">
+            <div class="hero-copy">
+              <div class="card-title" style="margin-bottom:6px;">Sessione libera</div>
+              <div class="hero-time" id="heroTime">30:00</div>
+              <div class="meta" id="heroSub">Imposta i minuti che vuoi</div>
+            </div>
+            <div class="ring-wrap">
+              <svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="33"/><circle class="ring-fg" id="heroRing" cx="40" cy="40" r="33" stroke-dasharray="207.3" stroke-dashoffset="207.3"/></svg>
+              <div class="ring-label" id="heroPct">0%</div>
+            </div>
+          </div>
+          <div class="goal-bar">
+            <div class="goal-top"><span id="goalText">Obiettivo: 0 / 60 min</span><span id="xpText">0 XP</span></div>
+            <div class="bar" style="margin:0;"><div id="goalFill"></div></div>
+          </div>
+          <div class="form-2" style="margin-top:14px;">
+            <button type="button" class="primary" onclick="openFocus()">Avvia Focus</button>
+            <button type="button" class="ghost" onclick="goPage('timer')">Imposta durata</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-top">Minuti</div><div class="kpi-val" id="statMinutes">0</div></div>
+          <div class="kpi"><div class="kpi-top">Media</div><div class="kpi-val" id="statAvg">-</div></div>
+          <div class="kpi"><div class="kpi-top">Da fare</div><div class="kpi-val" id="statPending">0</div></div>
+        </div>
+      </section>
+
+      <section id="page-timer" class="page">
+        <div class="card timer-center">
+          <div class="card-title" style="justify-content:center; margin-bottom:4px;">Durata personalizzata</div>
+          <div class="custom-min">
+            <input id="customMinutes" type="number" min="1" max="240" value="30" inputmode="numeric">
+            <span class="sub" style="font-size:0.9rem;">min</span>
+            <button type="button" class="primary" id="applyMinBtn">Imposta</button>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="pill" onclick="applyPreset(10)">10m</button><button type="button" class="pill" onclick="applyPreset(15)">15m</button>
+            <button type="button" class="pill" onclick="applyPreset(30)">30m</button><button type="button" class="pill" onclick="applyPreset(45)">45m</button>
+            <button type="button" class="pill" onclick="applyPreset(60)">60m</button><button type="button" class="pill" onclick="applyPreset(90)">90m</button>
+          </div>
+          <select id="timerSubject" style="max-width:300px; margin:0 auto; display:block;"></select>
+          <div class="timer-big" id="timeDisplay">30:00</div>
+          <div class="bar"><div id="progressFill"></div></div>
+          <div class="form-3" style="max-width:360px; margin:0 auto 10px;">
+            <button type="button" class="primary" onclick="startTimer()">Avvia</button>
+            <button type="button" class="ghost" onclick="pauseTimer()">Pausa</button>
+            <button type="button" class="ghost" onclick="resetTimer()">Reset</button>
+          </div>
+          <div class="form-2" style="max-width:360px; margin:0 auto 10px;">
+            <button type="button" class="ghost" onclick="addMinutes(5)">+5 min al volo</button>
+            <button type="button" class="ok" onclick="applyPreset(5)">Pausa 5 min</button>
+          </div>
+          <button type="button" class="ghost" style="width:100%; max-width:360px;" onclick="openFocus()">Schermo intero + Suoni ambientali</button>
+        </div>
+      </section>
+
+      <section id="page-subjects" class="page">
+        <div class="card">
+          <div class="card-title">Nuova materia</div>
+          <form id="subjectForm" class="form-grid">
+            <input id="subjName" type="text" placeholder="Es. Analisi, Storia, Diritto..." required>
+            <div class="form-2">
+              <select id="subjEmoji">
+                <option value="📘">📘 Generale</option><option value="📐">📐 Matematica</option><option value="🏛️">🏛️ Storia</option>
+                <option value="🔬">🔬 Scienze</option><option value="💻">💻 Informatica</option><option value="🇬🇧">🇬🇧 Inglese</option>
+                <option value="⚖️">⚖️ Diritto</option><option value="🎨">🎨 Arte</option><option value="🧠">🧠 Filosofia</option><option value="🧬">🧬 Biologia</option>
+              </select>
+              <input id="subjColor" type="color" value="#6366f1" style="height:44px; padding:4px;">
+            </div>
+            <button class="primary" type="submit">Salva materia</button>
+          </form>
+        </div>
+        <div class="card"><div class="card-title">Tocca una materia per aprirla</div><div id="subjectsList" class="subj-grid"></div></div>
+      </section>
+
+      <section id="page-subject-detail" class="page">
+        <div class="back-bar"><button type="button" class="ghost" onclick="goPage('subjects')" style="padding:8px 12px;">← Indietro</button><div class="back-title" id="detailTitle"></div></div>
+        <div class="kpi-grid" style="margin-bottom:13px;">
+          <div class="kpi"><div class="kpi-top">Minuti</div><div class="kpi-val" id="detailMinutes">0</div></div>
+          <div class="kpi"><div class="kpi-top">Media</div><div class="kpi-val" id="detailAvg">-</div></div>
+          <div class="kpi"><div class="kpi-top">Flashcard</div><div class="kpi-val" id="detailFlashCount">0</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Calcolatore "Che voto mi serve?"</div>
+          <div class="calc-box"><input id="targetAvgInput" type="number" step="0.5" min="1" max="10" placeholder="Media target (es. 7.5)" style="max-width:210px;"><button type="button" class="ghost" onclick="calcNeededGrade()">Calcola</button></div>
+          <div class="calc-res" id="targetAvgResult"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Aggiungi voto (0–10)</div>
+          <form id="gradeForm" class="form-grid">
+            <div class="form-2"><input id="gradeVal" type="number" step="0.25" min="0" max="10" placeholder="Es. 7.5" required inputmode="decimal"><input id="gradeDate" type="date"></div>
+            <input id="gradeNote" type="text" placeholder="Verifica scritta, orale, ecc.">
+            <button class="primary" type="submit">Salva voto</button>
+          </form>
+          <div id="detailGrades" style="margin-top:10px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Flashcard ripasso (tocca per girare)</div>
+          <form id="flashForm" class="form-grid">
+            <input id="flashQ" type="text" placeholder="Domanda o concetto..." required>
+            <input id="flashA" type="text" placeholder="Risposta breve..." required>
+            <button class="primary" type="submit">Aggiungi carta</button>
+          </form>
+          <div id="detailFlashcards" style="margin-top:8px;"></div>
+        </div>
+        <div class="card"><div class="card-title">Appunti della materia</div><textarea id="detailNotes" placeholder="Scrivi appunti o cose da ripassare..."></textarea></div>
+        <div class="card"><div class="card-head"><div class="card-title">Attività collegate</div><button type="button" class="danger" id="deleteSubjectBtn">Elimina materia</button></div><div id="detailTasks"></div></div>
+      </section>
+
+      <section id="page-tasks" class="page">
+        <div class="card">
+          <div class="card-title">Nuova attività o verifica</div>
+          <form id="taskForm" class="form-grid">
+            <input id="taskTitle" type="text" placeholder="Es. Verifica Analisi o ripasso..." required>
+            <div class="form-2"><select id="taskSubject"></select><input id="taskDate" type="date"></div>
+            <div class="preset-row" style="justify-content:flex-start; margin:0;">
+              <button type="button" class="pill" onclick="setTaskOffset(0)">Oggi</button>
+              <button type="button" class="pill" onclick="setTaskOffset(1)">Domani</button>
+              <button type="button" class="pill" onclick="setTaskOffset(7)">+7 giorni</button>
+            </div>
+            <button class="primary" type="submit">Aggiungi</button>
+          </form>
+        </div>
+        <div class="card"><div class="form-2" style="align-items:center; margin-bottom:6px;"><div class="card-title" style="margin:0;">Elenco</div><select id="taskFilter" style="padding:7px 10px; font-size:0.84rem;"></select></div><div id="tasksList"></div></div>
+      </section>
+
+      <section id="page-schedule" class="page">
+        <div class="back-bar"><button type="button" class="ghost" onclick="goPage('home')" style="padding:8px 12px;">← Indietro</button><div class="back-title">Orario settimanale</div></div>
+        <div class="card">
+          <div class="card-title">Aggiungi lezione</div>
+          <form id="schedForm" class="form-grid">
+            <div class="form-2">
+              <select id="schedDay"><option value="1">Lunedì</option><option value="2">Martedì</option><option value="3">Mercoledì</option><option value="4">Giovedì</option><option value="5">Venerdì</option><option value="6">Sabato</option></select>
+              <input id="schedTime" type="time" value="08:30" required>
+            </div>
+            <select id="schedSubject" required></select>
+            <button class="primary" type="submit">Salva lezione</button>
+          </form>
+        </div>
+        <div class="card"><div class="card-title">Lezioni inserite</div><div id="schedList"></div></div>
+      </section>
+
+      <section id="page-stats" class="page">
+        <div class="back-bar"><button type="button" class="ghost" onclick="goPage('home')" style="padding:8px 12px;">← Indietro</button><div class="back-title">Statistiche & Storico</div></div>
+        <div class="kpi-grid" style="margin-bottom:13px;">
+          <div class="kpi"><div class="kpi-top">Totale min</div><div class="kpi-val" id="statsTotalMin">0</div></div>
+          <div class="kpi"><div class="kpi-top">Sessioni</div><div class="kpi-val" id="statsSessions">0</div></div>
+          <div class="kpi"><div class="kpi-top">Media voti</div><div class="kpi-val" id="statsAvg">-</div></div>
+        </div>
+        <div class="card"><div class="card-title">Tempo studiato per materia</div><div id="statsBars"></div></div>
+        <div class="card"><div class="card-title">Storico sessioni</div><div id="sessionLog"></div></div>
+      </section>
+
+      <section id="page-notes" class="page">
+        <div class="back-bar"><button type="button" class="ghost" onclick="goPage('home')" style="padding:8px 12px;">← Indietro</button><div class="back-title">Appunti rapidi</div></div>
+        <div class="card"><textarea id="notesArea" style="min-height:220px;" placeholder="Scalette, formule, promemoria..."></textarea></div>
+      </section>
+
+      <section id="page-more" class="page">
+        <div class="back-bar"><button type="button" class="ghost" onclick="goPage('home')" style="padding:8px 12px;">← Indietro</button><div class="back-title">Tema, account & backup</div></div>
+        <div class="card">
+          <div class="card-title">Account</div>
+          <div class="profile-box">
+            <div class="row-left"><div class="avatar-circle" id="userInitials">SF</div><div><div class="row-title" id="userDisplayName">Studente</div><div class="meta" id="userDisplayEmail">Locale</div></div></div>
+            <button type="button" class="ghost" onclick="logout()">Esci</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Vibe & Obiettivo</div>
+          <div class="form-2">
+            <select id="themeSelect">
+              <option value="dark">Notte</option><option value="paper">Carta</option><option value="forest">Foresta</option>
+              <option value="sunset">Sunset</option><option value="lavender">Lavender</option>
+            </select>
+            <input id="goalInput" type="number" min="15" max="600" step="15" placeholder="Obiettivo min">
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Backup & Reset</div>
+          <div class="form-2" style="margin-bottom:8px;">
+            <button type="button" class="ok" id="exportBtn">Esporta JSON</button>
+            <button type="button" class="ghost" id="importBtn">Importa JSON</button>
+            <input type="file" id="importFile" accept="application/json" hidden>
+          </div>
+          <button type="button" class="danger" style="width:100%;" onclick="resetStatsOnly()">Azzera solo statistiche e storico</button>
+        </div>
+      </section>
+    </div>
+
+    <nav class="nav">
+      <button type="button" class="active" data-page="home" onclick="goPage('home')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg></span>Home</button>
+      <button type="button" data-page="timer" onclick="goPage('timer')"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg></span>Timer</button>
+      <button type="button" data-page="subjects" onclick="goPage('subjects')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>Materie</button>
+      <button type="button" data-page="tasks" onclick="goPage('tasks')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Attività</button>
+    </nav>
+  </div>
+
+  <script>
+    const USERS_KEY = "study_flow_v13_users", SESSION_KEY = "study_flow_v13_session", CIRC = 207.3;
+    const DAYS = { 1: "Lunedì", 2: "Martedì", 3: "Mercoledì", 4: "Giovedì", 5: "Venerdì", 6: "Sabato" };
+    const defaultData = () => ({
+      theme: "dark", durationMinutes: 30, secondsLeft: 1800, activeSubj: "",
+      sessions: 0, totalMinutes: 0, dailyGoal: 60, xp: 0, privacy: false, notes: "",
+      subjects: [
+        { id: "s1", name: "Matematica", emoji: "📐", color: "#6366f1", minutes: 0, notes: "", grades: [], flashcards: [] },
+        { id: "s2", name: "Storia", emoji: "🏛️", color: "#f59e0b", minutes: 0, notes: "", grades: [], flashcards: [] },
+        { id: "s3", name: "Inglese", emoji: "🇬🇧", color: "#10b981", minutes: 0, notes: "", grades: [], flashcards: [] }
+      ],
+      tasks: [], schedule: [], logs: []
+    });
+    let authTab = "login", currentUser = null, state = defaultData(), timerId = null, currentDetailId = null, toastTimer = null;
+    let ambCtx = null, ambNodes = [];
+
+    function notify(msg) { toast.textContent=msg; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove("show"),2200); }
+    window.toggleTopMenu = () => { const o=!topMenu.classList.contains("open"); topMenu.classList.toggle("open",o); menuBackdrop.classList.toggle("open",o); };
+    window.closeTopMenu = () => { topMenu.classList.remove("open"); menuBackdrop.classList.remove("open"); };
+    window.menuGo = page => { closeTopMenu(); goPage(page); };
+
+    function chime() {
+      try { const ctx=new(window.AudioContext||window.webkitAudioContext)(), o=ctx.createOscillator(), g=ctx.createGain();
+        o.type="sine"; o.frequency.setValueAtTime(660,ctx.currentTime); o.frequency.exponentialRampToValueAtTime(990,ctx.currentTime+0.18);
+        g.gain.setValueAtTime(0.12,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.55);
+        o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+0.56); } catch {}
+    }
+    function stopAmbient(){ ambNodes.forEach(n=>{try{n.stop&&n.stop();n.disconnect&&n.disconnect();}catch{}}); ambNodes=[]; }
+    window.setAmbient = mode => {
+      document.querySelectorAll(".focus-ambient .pill").forEach(b=>b.classList.toggle("active",b.dataset.amb===mode)); stopAmbient();
+      if(mode==="off") return;
+      try {
+        if(!ambCtx) ambCtx=new(window.AudioContext||window.webkitAudioContext)(); if(ambCtx.state==="suspended") ambCtx.resume();
+        const master=ambCtx.createGain(); master.gain.value=mode==="pad"?0.05:0.09; master.connect(ambCtx.destination);
+        if(mode==="pad"){ [220,277.18,329.63].forEach(f=>{const o=ambCtx.createOscillator();o.type="sine";o.frequency.value=f;o.connect(master);o.start();ambNodes.push(o);}); }
+        else { const buf=ambCtx.createBuffer(1,ambCtx.sampleRate*2,ambCtx.sampleRate), d=buf.getChannelData(0); let b0=0;
+          for(let i=0;i<d.length;i++){const w=Math.random()*2-1; d[i]=mode==="pink"?(b0=0.96*b0+w*0.12):w*0.55;}
+          const src=ambCtx.createBufferSource(); src.buffer=buf; src.loop=true; const flt=ambCtx.createBiquadFilter(); flt.type="lowpass"; flt.frequency.value=mode==="rain"?1200:650;
+          src.connect(flt); flt.connect(master); src.start(); ambNodes.push(src,flt); }
+        ambNodes.push(master);
+      } catch {}
+    };
+    window.openFocus = () => { const s=getSubj(state.activeSubj); focusSubjLabel.textContent=s?`${s.emoji} ${s.name}`:"Sessione libera"; focusOverlay.style.setProperty("--focus-glow",s?s.color+"55":"var(--accent-glow)"); focusOverlay.classList.add("open"); renderTimer(); };
+    window.closeFocus = () => focusOverlay.classList.remove("open");
+    window.togglePrivacy = () => { state.privacy=!state.privacy; save(); renderAll(); notify(state.privacy?"Voti nascosti":"Voti visibili"); };
+
+    function simpleHash(p){let h=2166136261;for(let i=0;i<p.length;i++){h^=p.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(16);}
+    async function hashPass(p){try{if(crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}}catch{}return simpleHash(p);}
+    function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY)||"{}");}catch{return{};}}
+    function saveUsers(u){try{localStorage.setItem(USERS_KEY,JSON.stringify(u));}catch{}}
+    window.setAuthTab=t=>{authTab=t;tabLogin.classList.toggle("active",t==="login");tabRegister.classList.toggle("active",t==="register");authName.style.display=t==="register"?"block":"none";authSubmit.textContent=t==="register"?"Crea account":"Accedi";authErr.textContent="";};
+    function enterGuest(){try{currentUser={email:"guest",name:"Ospite",isGuest:true};try{localStorage.setItem(SESSION_KEY,currentUser.email);}catch{}mountApp();}catch(e){authErr.textContent="Errore ospite: "+(e&&e.message?e.message:e);}}
+    window.continueAsGuest=enterGuest; guestBtn.addEventListener("click",enterGuest);
+    window.logout=()=>{clearInterval(timerId);timerId=null;stopAmbient();closeFocus();closeTopMenu();try{localStorage.removeItem(SESSION_KEY);}catch{}currentUser=null;appScreen.style.display="none";authScreen.style.display="flex";};
+    function stateKey(){return`study_flow_v13_data_${currentUser.email}`;}
+    function loadUserState(){
+      try{const raw=localStorage.getItem(stateKey());if(!raw)return defaultData();const p=JSON.parse(raw),d=defaultData();
+        return{...d,...p,durationMinutes:Math.max(1,Number(p.durationMinutes)||30),secondsLeft:Number.isFinite(p.secondsLeft)&&p.secondsLeft>=0?p.secondsLeft:(Number(p.durationMinutes)||30)*60,
+          subjects:Array.isArray(p.subjects)&&p.subjects.length?p.subjects.map(s=>({...s,grades:Array.isArray(s.grades)?s.grades:[],flashcards:Array.isArray(s.flashcards)?s.flashcards:[],notes:s.notes||""})):d.subjects,
+          tasks:Array.isArray(p.tasks)?p.tasks:[],schedule:Array.isArray(p.schedule)?p.schedule:[],logs:Array.isArray(p.logs)?p.logs:[]};
+      }catch{return defaultData();}
+    }
+    function save(){if(currentUser)try{localStorage.setItem(stateKey(),JSON.stringify(state));}catch{}}
+    function mountApp(){state=loadUserState();authScreen.style.display="none";appScreen.style.display="block";const name=currentUser.name||"Studente";userDisplayName.textContent=name;userDisplayEmail.textContent=currentUser.isGuest?"Modalità ospite":currentUser.email;userInitials.textContent=name.slice(0,2).toUpperCase();renderAll();}
+    authForm.onsubmit=async e=>{
+      e.preventDefault();authErr.textContent="";const email=authEmail.value.trim().toLowerCase(),pass=authPass.value,name=authName.value.trim()||email.split("@")[0];
+      if(!email){authErr.textContent="Inserisci un'email.";return;}if(pass.length<4){authErr.textContent="Password di almeno 4 caratteri.";return;}
+      const users=getUsers(),hash=await hashPass(pass);
+      if(authTab==="register"){if(users[email]){authErr.textContent="Account già esistente.";return;}users[email]={email,name,hash};saveUsers(users);currentUser={email,name,isGuest:false};}
+      else{const u=users[email];if(!u||u.hash!==hash){authErr.textContent="Credenziali non valide.";return;}currentUser={email:u.email,name:u.name,isGuest:false};}
+      try{localStorage.setItem(SESSION_KEY,currentUser.email);}catch{}mountApp();
+    };
+    const fmt=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+    const getSubj=id=>state.subjects.find(s=>s.id===id);
+    const avg=a=>a.length?a.reduce((x,y)=>x+Number(y),0)/a.length:null;
+    const overallAvg=()=>avg(state.subjects.flatMap(s=>(s.grades||[]).map(g=>Number(g.value))));
+    const gradeClass=v=>v>=6?"g-ok":v>=5?"g-mid":"g-bad";
+    const mask=v=>state.privacy?"••":v;
+
+    window.goPage=name=>{closeTopMenu();document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById("page-"+name).classList.add("active");const m=["home","timer","subjects","tasks"].includes(name)?name:"home";document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===m));if(name==="stats")renderStatsPage();if(name==="schedule")renderSchedule();window.scrollTo({top:0,behavior:"smooth"});};
+    window.openSubject=id=>{currentDetailId=id;targetAvgResult.textContent="";renderDetail();goPage("subject-detail");};
+    window.applyPreset=min=>{clearInterval(timerId);timerId=null;state.durationMinutes=min;state.secondsLeft=min*60;customMinutes.value=min;save();renderTimer();};
+    window.addMinutes=m=>{state.durationMinutes=Math.min(240,(state.durationMinutes||30)+m);state.secondsLeft=(state.secondsLeft||0)+m*60;save();renderTimer();notify(`+${m} min aggiunti`);};
+    window.studySubject=id=>{state.activeSubj=id;timerSubject.value=id;save();renderTimer();goPage("timer");notify("Materia impostata sul timer");};
+    window.setTaskOffset=days=>{const d=new Date();d.setDate(d.getDate()+days);taskDate.value=d.toISOString().slice(0,10);};
+    window.resetStatsOnly=()=>{state.sessions=0;state.totalMinutes=0;state.xp=0;state.logs=[];state.subjects.forEach(s=>s.minutes=0);save();renderAll();notify("Statistiche azzerate");};
+
+    window.startTimer=()=>{
+      if(timerId)return;if(state.secondsLeft<=0)state.secondsLeft=state.durationMinutes*60;
+      timerId=setInterval(()=>{
+        if(state.secondsLeft>0){state.secondsLeft--;save();renderTimer();}
+        else{
+          clearInterval(timerId);timerId=null;chime();
+          const min=state.durationMinutes,s=getSubj(state.activeSubj);
+          state.sessions=(state.sessions||0)+1;state.totalMinutes=(state.totalMinutes||0)+min;state.xp=(state.xp||0)+min*2;
+          if(s)s.minutes=(s.minutes||0)+min;
+          state.logs=[{id:Date.now(),min,subj:s?`${s.emoji} ${s.name}`:"Libera",at:new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})},...(state.logs||[])].slice(0,20);
+          state.secondsLeft=min*60;save();renderAll();notify(`Sessione completata! +${min*2} XP`);
+        }
+      },1000);renderTimer();
+    };
+    window.pauseTimer=()=>{clearInterval(timerId);timerId=null;renderTimer();};
+    window.resetTimer=()=>{clearInterval(timerId);timerId=null;state.secondsLeft=state.durationMinutes*60;save();renderTimer();};
+
+    window.calcNeededGrade=()=>{
+      const s=getSubj(currentDetailId);if(!s)return;
+      const target=parseFloat(targetAvgInput.value);if(isNaN(target)||target<1||target>10){targetAvgResult.textContent="Inserisci un target tra 1 e 10.";return;}
+      const vals=(s.grades||[]).map(g=>Number(g.value));
+      const needed=target*(vals.length+1)-vals.reduce((a,b)=>a+b,0);
+      if(needed<=0)targetAvgResult.textContent="Hai già raggiunto la media target!";
+      else if(needed>10)targetAvgResult.textContent=`Servirebbe ${needed.toFixed(2)} (oltre 10).`;
+      else targetAvgResult.textContent=`Ti serve almeno ${needed.toFixed(2)} alla prossima verifica.`;
+    };
+
+    window.shareSummary=async()=>{
+      const m=overallAvg(),txt=`Study Flow · ${state.totalMinutes||0} min · ${state.sessions||0} sessioni · Lv.${Math.floor((state.xp||0)/100)+1}${!state.privacy&&m!==null?` · Media ${m.toFixed(1)}`:""}`;
+      try{if(navigator.share)await navigator.share({title:"Study Flow",text:txt});else{await navigator.clipboard.writeText(txt);notify("Riepilogo copiato!");}}catch{}
+    };
+
+    function applyTheme(){document.documentElement.setAttribute("data-theme",state.theme);themeSelect.value=state.theme;}
+    function renderTimer(){
+      const total=Math.max(60,(state.durationMinutes||30)*60),t=fmt(state.secondsLeft);
+      timeDisplay.textContent=heroTime.textContent=focusTimeDisplay.textContent=t;customMinutes.value=state.durationMinutes;document.title=`${t} · Study Flow`;
+      const r=Math.max(0,Math.min(1,(total-state.secondsLeft)/total));
+      progressFill.style.width=`${r*100}%`;heroRing.style.strokeDashoffset=`${CIRC*(1-r)}`;heroPct.textContent=`${Math.round(r*100)}%`;
+      const s=getSubj(state.activeSubj);heroSub.textContent=s?`${s.emoji} ${s.name}`:(timerId?"In corso":`${state.durationMinutes} min impostati`);
+    }
+    function renderCountdown(){
+      const today=new Date();today.setHours(0,0,0,0);
+      const up=state.tasks.filter(t=>!t.done&&t.date).map(t=>({...t,diff:Math.ceil((new Date(t.date+"T00:00:00")-today)/86400000)})).filter(t=>t.diff>=0).sort((a,b)=>a.diff-b.diff)[0];
+      if(!up){countdownBox.innerHTML="";return;}
+      const s=getSubj(up.subjectId),lbl=up.diff===0?"OGGI":up.diff===1?"DOMANI":`-${up.diff} gg`;
+      countdownBox.innerHTML=`<div class="countdown-banner"><div><div class="card-title" style="margin-bottom:2px;">Prossima scadenza</div><div class="row-title">${s?s.emoji+" ":""}${up.title}</div></div><div class="countdown-days">${lbl}</div></div>`;
+    }
+    function renderSubjectSelects(){
+      const opts=`<option value="">Nessuna materia</option>`+state.subjects.map(s=>`<option value="${s.id}">${s.emoji} ${s.name}</option>`).join("");
+      timerSubject.innerHTML=opts;timerSubject.value=state.activeSubj||"";taskSubject.innerHTML=opts;
+      schedSubject.innerHTML=state.subjects.map(s=>`<option value="${s.id}">${s.emoji} ${s.name}</option>`).join("");
+      const prev=taskFilter.value||"all";taskFilter.innerHTML=`<option value="all">Tutte</option>`+state.subjects.map(s=>`<option value="${s.id}">${s.emoji} ${s.name}</option>`).join("");
+      taskFilter.value=[...taskFilter.options].some(o=>o.value===prev)?prev:"all";
+    }
+    function renderSubjects(){
+      subjectsList.innerHTML="";if(!state.subjects.length){subjectsList.innerHTML='<div class="empty-box">Nessuna materia creata.</div>';return;}
+      state.subjects.forEach(s=>{
+        const m=avg((s.grades||[]).map(g=>Number(g.value))),el=document.createElement("div");el.className="subj-card";el.onclick=()=>openSubject(s.id);
+        el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;"><span class="subj-avatar">${s.emoji}</span><span class="sub" style="font-weight:800;">${m!==null?mask(m.toFixed(1)):"—"}</span></div><div style="font-weight:800;">${s.name}</div><div class="meta">${s.minutes||0} min · ${(s.flashcards||[]).length} carte</div><div class="subj-line" style="background:${s.color}"></div>`;
+        subjectsList.appendChild(el);
+      });
+    }
+    function renderDetail(){
+      const s=getSubj(currentDetailId);if(!s)return goPage("subjects");
+      detailTitle.textContent=`${s.emoji} ${s.name}`;detailMinutes.textContent=s.minutes||0;
+      const m=avg((s.grades||[]).map(g=>Number(g.value)));detailAvg.textContent=m!==null?mask(m.toFixed(2)):"-";
+      detailFlashCount.textContent=(s.flashcards||[]).length;detailNotes.value=s.notes||"";
+      detailGrades.innerHTML="";
+      if(!(s.grades||[]).length)detailGrades.innerHTML='<div class="empty-box">Nessun voto inserito.</div>';
+      else s.grades.forEach(g=>{
+        const r=document.createElement("div");r.className="row-item";
+        r.innerHTML=`<div class="row-left"><div class="grade-badge ${state.privacy?"":gradeClass(Number(g.value))}">${mask(g.value)}</div><div><div class="row-title">${g.note||"Valutazione"}</div><div class="meta">${g.date||"Senza data"}</div></div></div><button type="button" class="danger">Elimina</button>`;
+        r.querySelector("button").onclick=()=>{s.grades=s.grades.filter(x=>x.id!==g.id);save();renderDetail();renderSubjects();renderStats();};detailGrades.appendChild(r);
+      });
+      detailFlashcards.innerHTML="";
+      (s.flashcards||[]).forEach(fc=>{
+        const d=document.createElement("div");d.className="flashcard";d.onclick=()=>d.classList.toggle("flipped");
+        d.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;"><div class="flash-q">${fc.q}</div><button type="button" class="danger">✕</button></div><div class="flash-a">${fc.a}</div>`;
+        d.querySelector("button").onclick=ev=>{ev.stopPropagation();s.flashcards=s.flashcards.filter(x=>x.id!==fc.id);save();renderDetail();renderSubjects();};
+        detailFlashcards.appendChild(d);
+      });
+      const sTasks=state.tasks.filter(t=>t.subjectId===s.id);detailTasks.innerHTML="";
+      if(!sTasks.length)detailTasks.innerHTML='<div class="empty-box">Nessuna attività collegata.</div>';
+      else sTasks.forEach(t=>detailTasks.appendChild(buildTaskRow(t,true)));
+    }
+    function buildTaskRow(t,fromDetail){
+      const s=getSubj(t.subjectId),row=document.createElement("div");row.className="row-item";
+      const left=document.createElement("div");left.className="row-left";
+      const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!t.done;
+      cb.onchange=()=>{t.done=cb.checked;if(cb.checked){state.xp=(state.xp||0)+15;notify("+15 XP!");}save();renderTasks();renderCountdown();renderStats();if(fromDetail)renderDetail();};
+      const info=document.createElement("div"),title=document.createElement("div");title.className="row-title"+(t.done?" done":"");title.textContent=t.title;info.appendChild(title);
+      if(s||t.date){const m=document.createElement("div");m.className="meta";m.textContent=`${s?s.emoji+" "+s.name:""}${s&&t.date?" · ":""}${t.date||""}`;info.appendChild(m);}
+      left.append(cb,info);
+      const actions=document.createElement("div");actions.className="row-actions";
+      if(s){const st=document.createElement("button");st.type="button";st.className="ghost mini";st.textContent="Studia";st.onclick=()=>studySubject(s.id);actions.appendChild(st);}
+      const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Elimina";
+      del.onclick=()=>{state.tasks=state.tasks.filter(x=>x.id!==t.id);save();renderTasks();renderCountdown();renderStats();if(fromDetail)renderDetail();};
+      actions.appendChild(del);row.append(left,actions);return row;
+    }
+    function renderTasks(){
+      const f=taskFilter.value||"all",items=f==="all"?state.tasks:state.tasks.filter(t=>t.subjectId===f);
+      tasksList.innerHTML=items.length?"":'<div class="empty-box"><span>Nessuna attività in questo filtro.</span></div>';
+      items.forEach(t=>tasksList.appendChild(buildTaskRow(t)));
+    }
+    function renderSchedule(){
+      const sorted=[...state.schedule].sort((a,b)=>a.day-b.day||a.time.localeCompare(b.time));
+      schedList.innerHTML=sorted.length?"":'<div class="empty-box">Nessuna lezione inserita.</div>';
+      sorted.forEach(item=>{
+        const s=getSubj(item.subjectId),r=document.createElement("div");r.className="row-item";
+        r.innerHTML=`<div class="row-left"><div><div class="row-title">${s?s.emoji+" "+s.name:"Materia"}</div><div class="meta">${DAYS[item.day]} · ${item.time}</div></div></div><button type="button" class="danger">Elimina</button>`;
+        r.querySelector("button").onclick=()=>{state.schedule=state.schedule.filter(x=>x.id!==item.id);save();renderSchedule();};schedList.appendChild(r);
+      });
+    }
+    function renderStatsPage(){
+      statsTotalMin.textContent=state.totalMinutes||0;statsSessions.textContent=state.sessions||0;
+      const m=overallAvg();statsAvg.textContent=m!==null?mask(m.toFixed(2)):"-";statsBars.innerHTML="";
+      const maxMin=Math.max(1,...state.subjects.map(s=>s.minutes||0));
+      state.subjects.forEach(s=>{const pct=Math.round(((s.minutes||0)/maxMin)*100),d=document.createElement("div");d.className="stat-bar-wrap";d.innerHTML=`<div class="stat-bar-lbl"><span>${s.emoji} ${s.name}</span><strong>${s.minutes||0} min</strong></div><div class="stat-bar-bg"><div class="stat-bar-fg" style="width:${pct}%;background:${s.color}"></div></div>`;statsBars.appendChild(d);});
+      sessionLog.innerHTML=(state.logs||[]).length?"":'<div class="empty-box">Nessuna sessione completata ancora.</div>';
+      (state.logs||[]).forEach(l=>{const r=document.createElement("div");r.className="row-item";r.innerHTML=`<div class="row-title">${l.subj}</div><div class="meta" style="font-weight:700;">${l.min} min · ${l.at}</div>`;sessionLog.appendChild(r);});
+    }
+    function renderStats(){
+      const min=state.totalMinutes||0,goal=Math.max(15,Number(state.dailyGoal)||60);
+      statMinutes.textContent=min;const m=overallAvg();statAvg.textContent=m!==null?mask(m.toFixed(1)):"-";
+      statPending.textContent=state.tasks.filter(t=>!t.done).length;
+      const xp=state.xp||0;lvlBadge.textContent=`Lv. ${Math.floor(xp/100)+1}`;xpText.textContent=`${xp} XP`;
+      goalText.textContent=`Obiettivo: ${min} / ${goal} min`;goalFill.style.width=`${Math.min(100,Math.round((min/goal)*100))}%`;
+      goalInput.value=goal;privacyBtn.style.opacity=state.privacy?"0.55":"1";
+    }
+    function renderAll(){applyTheme();renderCountdown();renderTimer();renderSubjectSelects();renderSubjects();renderTasks();renderStats();notesArea.value=state.notes||"";}
+    todayDate.textContent=new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
+    timerSubject.onchange=e=>{state.activeSubj=e.target.value;save();renderTimer();};
+    themeSelect.onchange=e=>{state.theme=e.target.value;save();applyTheme();};
+    goalInput.onchange=e=>{state.dailyGoal=Math.max(15,parseInt(e.target.value,10)||60);save();renderStats();};
+    taskFilter.onchange=()=>renderTasks();notesArea.oninput=e=>{state.notes=e.target.value;save();};
+    detailNotes.oninput=e=>{const s=getSubj(currentDetailId);if(s){s.notes=e.target.value;save();}};
+    applyMinBtn.onclick=()=>applyPreset(Math.max(1,Math.min(240,parseInt(customMinutes.value,10)||30)));
+    subjectForm.onsubmit=e=>{e.preventDefault();const name=subjName.value.trim();if(!name)return;state.subjects.push({id:"s"+Date.now(),name,emoji:subjEmoji.value,color:subjColor.value,minutes:0,notes:"",grades:[],flashcards:[]});e.target.reset();save();renderAll();notify("Materia aggiunta");};
+    gradeForm.onsubmit=e=>{e.preventDefault();const s=getSubj(currentDetailId);if(!s)return;const val=parseFloat(gradeVal.value);if(isNaN(val)||val<0||val>10)return;s.grades.unshift({id:Date.now(),value:val,date:gradeDate.value||"",note:gradeNote.value.trim()});if(val>=8)state.xp=(state.xp||0)+25;e.target.reset();save();renderDetail();renderSubjects();renderStats();notify(val>=8?"Top voto! +25 XP":"Voto salvato");};
+    flashForm.onsubmit=e=>{e.preventDefault();const s=getSubj(currentDetailId);if(!s)return;const q=flashQ.value.trim(),a=flashA.value.trim();if(!q||!a)return;s.flashcards=s.flashcards||[];s.flashcards.unshift({id:Date.now(),q,a});e.target.reset();save();renderDetail();renderSubjects();notify("Flashcard salvata");};
+    deleteSubjectBtn.onclick=()=>{state.subjects=state.subjects.filter(x=>x.id!==currentDetailId);if(state.activeSubj===currentDetailId)state.activeSubj="";save();renderAll();goPage("subjects");};
+    taskForm.onsubmit=e=>{e.preventDefault();const title=taskTitle.value.trim();if(!title)return;state.tasks.unshift({id:Date.now(),title,subjectId:taskSubject.value,date:taskDate.value||"",done:false});e.target.reset();save();renderTasks();renderCountdown();renderStats();notify("Attività aggiunta");};
+    schedForm.onsubmit=e=>{e.preventDefault();state.schedule.push({id:Date.now(),day:Number(schedDay.value),time:schedTime.value,subjectId:schedSubject.value});save();renderSchedule();notify("Lezione salvata");};
+    exportBtn.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download=`study-flow-${currentUser.email}.json`;a.click();URL.revokeObjectURL(a.href);};
+    const importFile=document.getElementById("importFile");importBtn.onclick=()=>importFile.click();
+    importFile.onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{state={...defaultData(),...JSON.parse(await f.text())};save();renderAll();notify("Backup importato");}catch{alert("File JSON non valido.");}importFile.value="";};
+    try{const lastEmail=localStorage.getItem(SESSION_KEY);if(lastEmail==="guest")enterGuest();else if(lastEmail&&getUsers()[lastEmail]){const u=getUsers()[lastEmail];currentUser={email:u.email,name:u.name,isGuest:false};mountApp();}}catch{}
+  </script>
+</body>
+</html>
