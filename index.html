@@ -1116,7 +1116,7 @@
     border-radius: 999px !important;
     padding: 6px 10px !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
-  }
+  
 </style>
 
 <script>
@@ -1135,5 +1135,42 @@
   applyEditorialBadges();
   new MutationObserver(applyEditorialBadges).observe(document.body, { childList: true, subtree: true });
 })();
-</script></body>
+</script><style id="studyflow-redesign-fix">
+  /* Evita scatole dentro scatole su etichette e righe interne */
+  section > div,
+  .card > div,
+  [class*="card"] > div,
+  [class*="panel"] > div,
+  section label,
+  section p,
+  section h2,
+  section h3 {
+    box-shadow: none !important;
+  }
+
+  /* Select e campi data con spazio reale su iPhone */
+  select,
+  input[type="date"] {
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px 12px !important;
+    font-size: 15px !important;
+    text-overflow: ellipsis;
+  }
+
+  /* Spaziatura pulita per le righe con 2 campi (es. materia + data, ELENCO + filtro) */
+  [class*="grid"],
+  [class*="flex"] {
+    gap: 10px !important;
+  }
+
+  /* Nasconde eventuali testi/icone nella dock che perdono il contrasto */
+  nav a,
+  nav button {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    color: #f2ede4 !important;
+  }
+</style></body>
 </html>
