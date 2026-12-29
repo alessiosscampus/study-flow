@@ -1003,34 +1003,137 @@
     -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid var(--sf-border) !important;
   }
-</style></script><style id="studyflow-theme">
+</style></script>
+  }
+</style><style id="studyflow-redesign">
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+  :root {
+    --paper: #f2ede4;
+    --ink: #121316;
+    --ink-soft: #4e535e;
+    --surface: #fffdf9;
+    --surface-2: #e6dfd3;
+    --accent: #ff5a36;
+    --accent-2: #16a34a;
+    --line: #121316;
+  }
+
   html, body {
-    background: #f5f3ee !important;
-    color: #18181b !important;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    letter-spacing: -0.01em;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+    overflow-x: hidden;
   }
-  section, .card, [class*="card"], [class*="panel"], [class*="box"], #wiki-fallback-box {
-    background: #ffffff !important;
-    color: #18181b !important;
-    border: 1px solid #e4e4e7 !important;
-    border-radius: 16px !important;
-    box-shadow: 0 4px 16px rgba(24, 24, 27, 0.06) !important;
+
+  /* Titoli in stile editoriale */
+  h1, h2, .title, [class*="title"], header strong {
+    font-family: 'Fraunces', Georgia, serif !important;
+    letter-spacing: -0.03em !important;
   }
+
+  /* Header / top bar trasformata in fascia rivista */
+  header, [class*="header"] {
+    background: var(--ink) !important;
+    color: var(--paper) !important;
+    border-bottom: 2px solid var(--line) !important;
+    border-radius: 0 0 24px 24px !important;
+    padding: 16px 18px !important;
+  }
+
+  /* Card in stile Bento editoriale */
+  section, .card, [class*="card"], [class*="panel"], [class*="box"] {
+    background: var(--surface) !important;
+    color: var(--ink) !important;
+    border: 2px solid var(--line) !important;
+    border-radius: 24px 24px 8px 24px !important;
+    box-shadow: 0 6px 0 var(--line) !important;
+    padding: 16px !important;
+  }
+
+  /* Campi di ricerca e form */
   input, select, textarea {
-    background: #ffffff !important;
-    color: #18181b !important;
-    border: 1.5px solid #d4d4d8 !important;
-    border-radius: 12px !important;
+    background: var(--surface-2) !important;
+    color: var(--ink) !important;
+    border: 2px solid var(--line) !important;
+    border-radius: 999px !important;
+    padding: 12px 16px !important;
     font-size: 16px !important;
+    font-weight: 500 !important;
   }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none !important;
+    background: var(--surface) !important;
+    box-shadow: 0 0 0 3px rgba(255, 90, 54, 0.35) !important;
+  }
+
+  /* Pulsanti pill ad alto contrasto */
   button, [role="button"] {
-    border-radius: 12px !important;
-    font-weight: 600 !important;
+    background: var(--accent) !important;
+    color: #ffffff !important;
+    border: 2px solid var(--line) !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    min-height: 46px;
+    box-shadow: 0 3px 0 var(--line) !important;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
   }
+
+  button:active, [role="button"]:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--line) !important;
+  }
+
+  /* Box Wikipedia integrato come scheda di approfondimento */
+  #wiki-fallback-box,
+  #studyflow-external-box > div {
+    background: #121316 !important;
+    color: #f2ede4 !important;
+    border: 2px solid #ff5a36 !important;
+    border-radius: 22px !important;
+    padding: 18px !important;
+    box-shadow: 6px 6px 0 #ff5a36 !important;
+  }
+
+  #wiki-fallback-box a,
+  #studyflow-external-box a {
+    color: #ff9d85 !important;
+    font-weight: 700;
+  }
+
+  /* Dock inferiore fluttuante */
   nav, [class*="bottom-nav"], [class*="tabbar"] {
-    background: rgba(245, 243, 238, 0.92) !important;
-    border-top: 1px solid #e4e4e7 !important;
-    backdrop-filter: blur(12px);
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    background: var(--ink) !important;
+    color: var(--paper) !important;
+    border: 2px solid var(--line) !important;
+    border-radius: 999px !important;
+    padding: 6px 10px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
   }
-</style></body>
+</style>
+
+<script>
+(function () {
+  const applyEditorialBadges = () => {
+    const cards = document.querySelectorAll("section, [class*='card'], [class*='panel']");
+    cards.forEach((c) => {
+      if (c.dataset.sfStyled) return;
+      c.dataset.sfStyled = "1";
+      const txt = (c.textContent || "").toLowerCase();
+      if (txt.includes("matematica")) c.style.borderTop = "6px solid #2563eb";
+      if (txt.includes("storia")) c.style.borderTop = "6px solid #d97706";
+      if (txt.includes("inglese")) c.style.borderTop = "6px solid #16a34a";
+    });
+  };
+  applyEditorialBadges();
+  new MutationObserver(applyEditorialBadges).observe(document.body, { childList: true, subtree: true });
+})();
+</script></body>
 </html>
